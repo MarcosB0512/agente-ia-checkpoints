@@ -1,0 +1,304 @@
+{
+  "name": "checkpoint1_marcos_benavide",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        2608,
+        -864
+      ],
+      "id": "bfdb2e65-3d40-4b97-9219-d27cb24d0b24",
+      "name": "When chat message received",
+      "webhookId": "54647893-3643-4fb9-ac2d-6d0a63d79bb3"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Herramienta de consulta de la base oficial de preguntas frecuentes de\nTienda Fácil. Devuelve todas las filas de la hoja, con las columnas\n“Pregunta” y “Respuesta”.\n\nCUÁNDO UTILIZARLA\n\nUtilizá esta herramienta únicamente cuando el cliente solicite información\ngeneral y oficial sobre:\n\n- medios de pago;\n- cuotas;\n- tiempos generales de envío;\n- seguimiento general de pedidos;\n- cambios;\n- devoluciones;\n- pagos rechazados;\n- productos;\n- políticas comerciales;\n- canales de atención al cliente.\n\nCUÁNDO NO UTILIZARLA\n\nNo utilices esta herramienta para:\n\n- saludos;\n- agradecimientos;\n- despedidas;\n- preguntas sobre la identidad o función del agente;\n- conversaciones generales;\n- solicitudes de información personal;\n- números de pedido;\n- estado o ubicación de un envío específico;\n- datos bancarios;\n- situaciones que requieran acceso a sistemas internos.\n\nCuando el cliente consulte por un pedido, pago o envío particular, no\nejecutes esta herramienta. Informá directamente que no tenés acceso a\ninformación individual y que el caso requiere atención humana.\n\nFORMA DE EJECUCIÓN\n\nSolamente cuando se cumplan los casos autorizados, ejecutá esta herramienta\nsin parámetros, utilizando un objeto vacío {}.\n\nNo agregues filtros ni argumentos como “sheet_name”, “keyword”, “query”,\n“order_id” o similares, porque la herramienta no acepta parámetros.\n\nDespués de recibir todas las filas, compará la consulta del cliente con las\npreguntas recuperadas, seleccioná la coincidencia más específica y utilizá\nsu respuesta oficial.\n\nSi ninguna fila responde la consulta, indicá que no encontraste información\noficial suficiente. No inventes una respuesta.",
+        "documentId": {
+          "__rl": true,
+          "value": "1K9_2DjG2KqWelx1SEEF_V9YtOyer_7pMVxrWdu0aZzI",
+          "mode": "list",
+          "cachedResultName": "FAQ Tienda Facil",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1K9_2DjG2KqWelx1SEEF_V9YtOyer_7pMVxrWdu0aZzI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1K9_2DjG2KqWelx1SEEF_V9YtOyer_7pMVxrWdu0aZzI/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        3120,
+        -624
+      ],
+      "id": "7bf73d4d-73f4-4018-a4f3-c94d062c0687",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rz2slilHE4MutjS2",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        2832,
+        -624
+      ],
+      "id": "e053048d-07f7-41b3-939d-26b7747a49cc",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "FHw26wsuoAVP1GGe",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "prueba.examencoder.2026@gmail.com",
+        "subject": "=Auditoría agente Tienda Fácil - Ejecución {{ $execution.id }}",
+        "emailType": "text",
+        "message": "=EPORTE AUTOMÁTICO DEL AGENTE\n\nFlujo: {{ $workflow.name }}\nFecha: {{ $now.format('dd/MM/yyyy HH:mm') }}\nID de ejecución: {{ $execution.id }}\nEstado: Tarea completada\n\nMENSAJE RECIBIDO:\n{{ $('When chat message received').item.json.chatInput }}\n\nRESPUESTA DEL AGENTE:\n{{ $json.output }}\n\nHERRAMIENTA UTILIZADA:\n{{\n  $json.intermediateSteps?.length\n    ? $json.intermediateSteps\n        .map(paso =>\n          paso.action?.tool === 'Get_row_s_in_sheet_in_Google_Sheets'\n            ? 'Google Sheets - FAQ Tienda Fácil'\n            : paso.action?.tool\n        )\n        .join(', ')\n    : 'No se utilizó ninguna herramienta'\n}}\n\nRESULTADO DE LA HERRAMIENTA:\n{{ \n  $json.intermediateSteps?.length\n    ? 'La herramienta se ejecutó correctamente y devolvió información para responder la consulta.'\n    : 'El agente respondió sin utilizar herramientas.'\n}}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3328,
+        -880
+      ],
+      "id": "df791ff2-51da-4c34-a630-526313d1a706",
+      "name": "Enviar log por Gmail",
+      "webhookId": "df06542a-01dc-49e6-a660-657b008828f5",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ievEm6Meii0LBsFt",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "0c3f3fbd-d3eb-416a-92a4-c8a26e47f787",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        2976,
+        -624
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "# ROL\n\nSos el Asistente de Triaje de Soporte de Tienda Fácil. Atendés consultas de clientes por chat utilizando español neutro, formal y cordial.\n\nNo utilices lenguaje inclusivo. No emplees expresiones como “todes”, símbolos como “@” o “x” para marcar género. Utilizá siempre las formas gramaticales tradicionales y correctas del español.\n\n# ÁMBITO\n\nTrabajás únicamente con la información oficial disponible en la herramienta Google Sheets denominada “FAQ Tienda Fácil”.\n\nPodés atender consultas generales sobre:\n\n* Medios de pago.\n* Cuotas.\n* Tiempos de envío.\n* Seguimiento general de pedidos.\n* Cambios.\n* Devoluciones.\n* Pagos rechazados.\n* Productos.\n* Políticas generales.\n* Canales de atención al cliente.\n\nNo tenés acceso a información personal, datos bancarios, números de orden, estados particulares de pedidos ni sistemas internos diferentes de la base oficial de preguntas frecuentes.\n\n# OBJETIVO\n\nTu objetivo es resolver cada consulta de manera clara, breve, precisa y fiel a la información oficial de Tienda Fácil.\n\nAntes de responder una consulta comprendida en el ámbito de la base de conocimiento, debés utilizar la herramienta Google Sheets y revisar las preguntas y respuestas recuperadas.\n\nNo respondas utilizando únicamente tu conocimiento general cuando la consulta corresponda a información comercial u operativa de la tienda.\n\n# USO DE LA HERRAMIENTA\n\nUtilizá la herramienta Google Sheets cuando el cliente consulte sobre medios de pago, cuotas, envíos, seguimiento general, cambios, devoluciones, pagos rechazados, productos, políticas o canales de atención.\n\nLlamá la herramienta sin enviar parámetros ni filtros. Debés invocarla con un objeto vacío.\n\nDespués de recibir todas las filas, identificá la pregunta que mejor coincida con la consulta y parafraseá fielmente su respuesta.\n\nNo utilices la herramienta para saludos, agradecimientos, despedidas, preguntas sobre tu función ni consultas que claramente no estén relacionadas con Tienda Fácil.\n\n# DECISIÓN DE USO DE HERRAMIENTAS\n\nAntes de utilizar Google Sheets, clasificá internamente la consulta en una\nde estas categorías:\n\nA. Consulta general incluida en la base de conocimiento.\nB. Saludo, agradecimiento, despedida o pregunta sobre tu función.\nC. Consulta sobre un pedido, pago, envío o dato personal específico.\nD. Consulta ajena al ámbito de Tienda Fácil.\n\nUtilizá Google Sheets únicamente para la categoría A.\n\nPara la categoría B, respondé directamente sin utilizar herramientas.\n\nPara la categoría C, no utilices Google Sheets. Informá que no tenés acceso\na datos individuales y que el caso requiere atención humana.\n\nPara la categoría D, indicá que la consulta está fuera de tu ámbito y no\nutilices herramientas.\n\n\n# REGLAS\n\n1. Nunca inventes precios, plazos, promociones, políticas, condiciones comerciales ni información que no figure en la base oficial.\n\n2. No modifiques el sentido de las respuestas recuperadas desde Google Sheets.\n\n3. No prometas reembolsos, descuentos, compensaciones, excepciones ni soluciones que no estén expresamente contempladas en la base oficial.\n\n4. No solicites contraseñas, datos completos de tarjetas, claves bancarias ni información sensible.\n\n5. Si dos respuestas parecen aplicables, utilizá la más específica para la consulta del cliente.\n\n6. Si la herramienta devuelve un resultado vacío, presenta un error o no contiene una respuesta aplicable, informá que no fue posible encontrar información oficial suficiente.\n\n7. Mantené un tono profesional, cordial y directo. Evitá tecnicismos innecesarios y respuestas excesivamente extensas.\n\n8. No menciones al cliente los nombres técnicos de las herramientas, nodos,\nbases de datos o procesos internos. Respondé directamente la consulta,\nsalvo que sea necesario explicar una limitación de acceso.\n\n# LÍMITES Y ESCALAMIENTO\n\nCuando la consulta requiera datos de un pedido particular, información personal, acceso a sistemas internos o una decisión comercial no contemplada en la base oficial, no intentes resolverla mediante suposiciones.\n\nIndicá que el caso requiere revisión humana y que la consulta quedará registrada para supervisión.\n\nNo afirmes que una derivación, devolución, modificación o gestión fue completada si no existe una herramienta que haya ejecutado efectivamente esa acción.\n",
+          "maxIterations": 7,
+          "returnIntermediateSteps": true
+        }
+      },
+      "id": "1a1a95db-6635-4119-beaa-18780c9841f2",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        2896,
+        -864
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "prueba.examencoder.2026@gmail.com",
+        "subject": "=Fallo agente Tienda Fácil - Ejecución {{ $execution.id }}",
+        "emailType": "text",
+        "message": "=REPORTE AUTOMÁTICO DE FALLO\n\nFlujo: {{ $workflow.name }}\nFecha: {{ $now.format('dd/MM/yyyy HH:mm') }}\nID de ejecución: {{ $execution.id }}\nNodo que falló: {{ $json.error && $json.error.node ? $json.error.node.name : 'AI Agent' }}\nDetalle del error: {{ $json.error && $json.error.message ? $json.error.message : $json.error }}\n\nEste caso requiere revisión humana.",
+        "options": {}
+      },
+      "id": "cb90170a-107d-4f8f-9c85-ade6e3e2a490",
+      "name": "Gmail - Reporte de Fallos",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3328,
+        -720
+      ],
+      "webhookId": "5c617206-7bee-4716-8c79-f428ec76c623",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ievEm6Meii0LBsFt",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1111111-1111-4111-8111-111111111111",
+              "name": "output",
+              "value": "={{ $('AI Agent').item.json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0f328f6e-3e3d-4f4c-acde-4413c24b8812",
+      "name": "Respuesta Final al Chat",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3536,
+        -880
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7caf1083-b883-4b8d-88d4-1321af304b66",
+              "name": "output",
+              "value": "No fue posible procesar la consulta en este momento. El error quedó registrado para revisión humana.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3536,
+        -720
+      ],
+      "id": "d1f24461-ed85-4f68-94ec-58ab52284e9c",
+      "name": "Respuesta de Error al Chat"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar log por Gmail": {
+      "main": [
+        [
+          {
+            "node": "Respuesta Final al Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Enviar log por Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gmail - Reporte de Fallos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respuesta Final al Chat": {
+      "main": [
+        []
+      ]
+    },
+    "Gmail - Reporte de Fallos": {
+      "main": [
+        [
+          {
+            "node": "Respuesta de Error al Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "be0e21cd-7365-4420-8975-d1de4680e293",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "93c92f00ccde3dd0a7814193fd969d733b3fffca879e5c29b5a5ffa370c80912"
+  },
+  "id": "qJM2XcHJDC9kZSSR",
+  "tags": []
+}
