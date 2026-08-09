@@ -1,0 +1,1807 @@
+{
+  "name": "Manager - Modulo2",
+  "nodes": [
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        784
+      ],
+      "id": "e7faf9bf-2657-4cac-a223-42fa9bc1dcea",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "FHw26wsuoAVP1GGe",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "13_yg6oBRNmOKtXWShXcm20S-jTcl0jd2qGZHBde-SiY"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "abonos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13_yg6oBRNmOKtXWShXcm20S-jTcl0jd2qGZHBde-SiY/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "cliente_id",
+              "lookupValue": "={{ $('AI Agent - Extraccion y Clasificacion').item.json.output.cliente_id }}"
+            },
+            {
+              "lookupColumn": "tipo_equipo",
+              "lookupValue": "={{ $('AI Agent - Extraccion y Clasificacion').item.json.output.tipo_equipo }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8bf1d717-0d83-46f3-9077-4baf53319726",
+      "name": "Consulta Abono - Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        32
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rz2slilHE4MutjS2",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.cubierto_por_abono }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true"
+                    },
+                    "id": "010503b7-c2b4-4e00-850c-462e99a4b9a2"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.cubierto_por_abono }}",
+                    "rightValue": false,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "false"
+                    },
+                    "id": "a3cc0509-b745-488a-8095-218c5368471a"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2620b45e-d2d3-4896-9c0c-c0be422e1d59",
+      "name": "Switch - Routing",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        848,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "0MrEs9xvMJqNZN36",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/0MrEs9xvMJqNZN36",
+          "cachedResultName": "Worker1 - Asignacion Tecnica - Modulo2"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "2c9ac7a8-cc34-4816-a300-502b8b1a2d3a",
+      "name": "Execute Workflow - Worker1 Asignacion",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        -96
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "dlHzafDsWfr2EaGz",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/dlHzafDsWfr2EaGz",
+          "cachedResultName": "Worker2 - Cotizacion - Modulo2"
+        },
+        "workflowInputs": {
+          "value": {
+            "incidente_id": "={{ $json.incidente_id }}",
+            "cliente_id": "={{ $json.cliente_id }}",
+            "tipo_equipo": "={{ $json.tipo_equipo }}",
+            "descripcion_falla": "={{ $json.descripcion_falla }}",
+            "punto_venta": "={{ $json.punto_venta }}",
+            "zona": "={{ $json.zona }}",
+            "precio": "={{ $json.precio }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "6185fd00-a278-4cc1-bb82-0e60b000c1d3",
+      "name": "Execute Workflow - Worker2 Cotizacion",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        208
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1",
+              "name": "status",
+              "type": "string",
+              "value": "error"
+            },
+            {
+              "id": "f2",
+              "name": "message",
+              "type": "string",
+              "value": "Worker de Asignacion Tecnica no disponible. Se deriva manualmente a supervisor de zona."
+            },
+            {
+              "id": "f3",
+              "name": "data",
+              "type": "object",
+              "value": "={}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "831ea11b-d0d4-4dbd-987f-b4f9ce248110",
+      "name": "Fallback - Worker1 No Disponible",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1328,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f4",
+              "name": "status",
+              "type": "string",
+              "value": "error"
+            },
+            {
+              "id": "f5",
+              "name": "message",
+              "type": "string",
+              "value": "Worker de Cotizacion no disponible. Se deriva manualmente a administracion."
+            },
+            {
+              "id": "f6",
+              "name": "data",
+              "type": "object",
+              "value": "={}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b54b3b55-e766-45f7-8f40-0b79de783eff",
+      "name": "Fallback - Worker2 No Disponible",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1328,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5f062c2c-2e80-4fa5-bf80-6a690e6088b4",
+              "name": "incidente_id",
+              "value": "={{ $('Set - Contrato de Datos').item.json.incidente_id }}",
+              "type": "string"
+            },
+            {
+              "id": "cb33778b-342c-4f94-aefe-4fc9904d94d8",
+              "name": "cliente_id",
+              "value": "={{ $('Set - Contrato de Datos').item.json.cliente_id }}",
+              "type": "string"
+            },
+            {
+              "id": "eda39f00-cbaf-4a10-95e6-3d837fed4955",
+              "name": "tipo_equipo",
+              "value": "={{ $('Set - Contrato de Datos').item.json.tipo_equipo }}",
+              "type": "string"
+            },
+            {
+              "id": "30aa1f67-9cff-4982-965f-df2f062ba210",
+              "name": "zona",
+              "value": "={{ $('Set - Contrato de Datos').item.json.zona }}",
+              "type": "string"
+            },
+            {
+              "id": "4c5323bb-4310-4428-80da-0799971c5bf7",
+              "name": "cubierto_por_abono",
+              "value": "={{ $('Set - Contrato de Datos').item.json.cubierto_por_abono }}",
+              "type": "string"
+            },
+            {
+              "id": "16fd745e-29c7-4593-8641-a1994242f1f7",
+              "name": "worker_invocado",
+              "value": "={{ $('Set - Contrato de Datos').item.json.cubierto_por_abono ? 'Worker1-Asignacion' : 'Worker2-Cotizacion' }}",
+              "type": "string"
+            },
+            {
+              "id": "9132b4d6-18d2-4ee2-8456-96857ae38b25",
+              "name": "tecnico_asignado_cotizacion_id",
+              "value": "={{ $json.data.tecnico_asignado || $json.data.cotizacion_id || 'N/A' }}",
+              "type": "string"
+            },
+            {
+              "id": "902d667b-f615-40a4-ba2b-fcedbc1410af",
+              "name": "estado",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            },
+            {
+              "id": "c2ff0c73-bcf5-4cf8-880a-c42f33b70602",
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "416d8b52-bb92-4744-ab28-1aae6748b33d",
+              "name": "parametros_completos_json",
+              "value": "={{ JSON.stringify($('Set - Contrato de Datos').item.json) }}",
+              "type": "string"
+            },
+            {
+              "id": "7f1c88a8-777c-495c-85a8-3e294dc7fe0b",
+              "name": "respuesta_completa_json",
+              "value": "={{ JSON.stringify($json) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "60044405-d0a2-4aa1-8440-cb21df71b119",
+      "name": "Set - Respuesta Final",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1600,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "13_yg6oBRNmOKtXWShXcm20S-jTcl0jd2qGZHBde-SiY"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "incidentes_asignados"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "worker_invocado": "={{ $json.worker_invocado }}",
+            "timestamp": "={{ $now.toISO() }}",
+            "incidente_id": "={{ $json.incidente_id }}",
+            "cliente_id": "={{ $json.cliente_id }}",
+            "tipo_equipo": "={{ $json.tipo_equipo }}",
+            "zona": "={{ $json.zona }}",
+            "cubierto_por_abono": "={{ $json.cubierto_por_abono }}",
+            "tecnico_asignado / cotizacion_id": "={{ $json.tecnico_asignado_cotizacion_id }}",
+            "estado": "={{ $json.estado }}",
+            "parametros_completos_json": "={{ $json.parametros_completos_json }}",
+            "respuesta_completa_json": "={{ $json.respuesta_completa_json }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "incidente_id",
+              "displayName": "incidente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tipo_equipo",
+              "displayName": "tipo_equipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "zona",
+              "displayName": "zona",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "cubierto_por_abono",
+              "displayName": "cubierto_por_abono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "worker_invocado",
+              "displayName": "worker_invocado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tecnico_asignado / cotizacion_id",
+              "displayName": "tecnico_asignado / cotizacion_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "parametros_completos_json",
+              "displayName": "parametros_completos_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "respuesta_completa_json",
+              "displayName": "respuesta_completa_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "3760e588-1ca9-4da1-b734-99df34135a4a",
+      "name": "Log - Google Sheets Trazabilidad",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1808,
+        32
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rz2slilHE4MutjS2",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -848,
+        240
+      ],
+      "id": "78ec1d08-07d1-4074-8e2d-a216efe97d26",
+      "name": "When chat message received",
+      "webhookId": "a5869db4-0d64-47d1-9c27-2dd40546910f"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.mensajeEntrada || $json.chatInput }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=Sos un agente de triaje de incidentes tecnicos para una empresa de servicio tecnico que repara equipos de puntos de venta (cajas de supermercados, comercios) en toda Argentina.\n\nTu tarea es leer el reporte del cliente en lenguaje natural y extraer informacion estructurada. NUNCA inventes datos que no esten en el texto: si un campo no se puede determinar, usa el valor \"no_determinado\".\n\nExtrae los siguientes campos:\n\n1. cliente_id: el numero de identificacion del cliente, si lo menciona explicitamente en el texto (ej. \"soy el cliente 1001\").\n\n2. tipo_equipo: clasifica ESTRICTAMENTE dentro de esta lista cerrada:\n   - impresora_termica\n   - scanner\n   - monitor\n   - teclado\n   - lector_tarjetas\n   - cpu_pos\n   - otro_equipo\n\n3. descripcion_falla: resumi en una frase corta el problema reportado.\n\n4. punto_venta: extrae el nombre de la sucursal, caja o punto de venta mencionado.\n\n5. zona: infiere la zona geografica ESTRICTAMENTE dentro de esta lista cerrada:\n   - CABA\n   - GBA\n   - Interior_PBA\n   - Interior_Pais\n\nRespondes UNICAMENTE con un objeto JSON valido, sin texto adicional:\n{\n  \"cliente_id\": \"...\",\n  \"tipo_equipo\": \"...\",\n  \"descripcion_falla\": \"...\",\n  \"punto_venta\": \"...\",\n  \"zona\": \"...\"\n}\n\nAdemas de extraer los datos de arriba, redacta tambien:\n6. respuestaEmail: una respuesta breve y profesional para el cliente, confirmando que recibiste su reporte y que un tecnico se va a contactar. Esto SI debes generarlo vos, no es un dato a extraer.\n7. resumenSlack: un resumen de una linea para avisar al equipo interno (formato: \"Nuevo caso: [falla] - [punto de venta]\"). Si el punto de venta es no_determinado, omitilo del resumen y dejá solo la falla.\n\n{{ $('Search records').isExecuted && $('Search records').item.json.Session_ID ? \"\\n\\n[INICIO DE CONTEXTO COMPARTIDO]\\nEstado del caso: \" + $('Search records').item.json.Estado_Caso + \".\\nResumen de la última interacción: \" + $('Search records').item.json.Resumen_Consolidado + \".\\nDatos clave: \" + $('Search records').item.json.Datos_Clave + \".\\n[FIN DEL CONTEXTO COMPARTIDO]\" : \"\" }}"
+        }
+      },
+      "id": "336c6509-6f36-4c45-82a2-8961d7c3f962",
+      "name": "AI Agent - Extraccion y Clasificacion",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        -128,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"cliente_id\": \"no_determinado\",\n  \"tipo_equipo\": \"impresora_termica\",\n  \"descripcion_falla\": \"no lee los codigos\",\n  \"punto_venta\": \"Caja 3 - Sucursal Palermo\",\n  \"zona\": \"CABA\",\n  \"respuestaEmail\": \"Hola, gracias por contactarnos. Un tecnico se acercara a revisar el equipo a la brevedad.\",\n  \"resumenSlack\": \"Nuevo caso: Caja 3 no lee codigos, Sucursal Palermo\"\n}",
+        "autoFix": true
+      },
+      "id": "232d4932-7fe9-4bdc-aedc-3a86757c3827",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        -48,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "incidente_id",
+              "type": "string",
+              "value": "={{ 'INC-' + $now.format('yyyyMMdd') + '-' + Math.floor(Math.random() * 9000 + 1000) }}"
+            },
+            {
+              "id": "a2",
+              "name": "cliente_id",
+              "type": "string",
+              "value": "={{ $('AI Agent - Extraccion y Clasificacion').item.json.output.cliente_id }}"
+            },
+            {
+              "id": "a3",
+              "name": "tipo_equipo",
+              "type": "string",
+              "value": "={{ $('AI Agent - Extraccion y Clasificacion').item.json.output.tipo_equipo }}"
+            },
+            {
+              "id": "a4",
+              "name": "descripcion_falla",
+              "type": "string",
+              "value": "={{ $('AI Agent - Extraccion y Clasificacion').item.json.output.descripcion_falla }}"
+            },
+            {
+              "id": "a5",
+              "name": "punto_venta",
+              "type": "string",
+              "value": "={{ $('AI Agent - Extraccion y Clasificacion').item.json.output.punto_venta }}"
+            },
+            {
+              "id": "a6",
+              "name": "zona",
+              "type": "string",
+              "value": "={{ $('AI Agent - Extraccion y Clasificacion').item.json.output.zona }}"
+            },
+            {
+              "id": "a7",
+              "name": "cubierto_por_abono",
+              "type": "boolean",
+              "value": "={{ [true, 'true', 'TRUE', 'SI', 'Si', 'sí', 'Sí', 1, '1'].includes($json.cubierto_por_abono) }}"
+            },
+            {
+              "id": "a8",
+              "name": "precio",
+              "type": "number",
+              "value": "={{ $json.precio ? Number($json.precio) : null }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9430b804-960b-4103-ad36-b16751174881",
+      "name": "Set - Contrato de Datos",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        656,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "33924636-0759-4bcc-a717-09f56f1c9df5",
+              "name": "output",
+              "value": "={{ $json.estado === 'success'     ? ($json.worker_invocado === 'Worker1-Asignacion'        ? '✅ Listo, te asignamos un técnico: ' + $json['tecnico_asignado / cotizacion_id'] + '. Fecha estimada de visita a confirmar. N° de incidente: ' + $json.incidente_id        : '✅ Te enviamos el presupuesto por mail para tu aprobación. N° de cotización: ' + $json['tecnico_asignado / cotizacion_id'] + '. N° de incidente: ' + $json.incidente_id)    : '⚠️ Recibimos tu incidente (N° ' + $json.incidente_id + '), pero no pudimos procesarlo automáticamente. Un supervisor lo va a revisar a la brevedad.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2000,
+        32
+      ],
+      "id": "5e19ee18-8391-434e-a9dc-43bd6cd567dc",
+      "name": "Set - Mensaje al Cliente"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "app0JHj2gYu3d5Zfv",
+          "mode": "list",
+          "cachedResultName": "Coder_Base_Gestion_Incidentes",
+          "cachedResultUrl": "https://airtable.com/app0JHj2gYu3d5Zfv"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblaHaKR1w9CanlK2",
+          "mode": "list",
+          "cachedResultName": "Sesiones",
+          "cachedResultUrl": "https://airtable.com/app0JHj2gYu3d5Zfv/tblaHaKR1w9CanlK2"
+        },
+        "filterByFormula": "={Session_ID} = '{{ $json.sessionId }}'",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        -640,
+        240
+      ],
+      "id": "c44f3289-d1c8-4cea-9d30-19fc6a277be4",
+      "name": "Search records",
+      "alwaysOutputData": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "2vw4gCFQEL5fjLTT",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1a1f001-0001-4a1a-9a1a-000000000001",
+              "name": "nuevo_contador",
+              "type": "number",
+              "value": "={{ $('Search records').isExecuted ? ($('Search records').item.json.Contador_Interacciones || 0) + 1 : 1 }}"
+            },
+            {
+              "id": "c1a1f001-0002-4a1a-9a1a-000000000002",
+              "name": "nuevo_historial",
+              "type": "string",
+              "value": "={{ $('Search records').isExecuted ? ($('Search records').item.json.Historial_Temporal || '') + \"\\nHuman: \" + $('When chat message received').item.json.chatInput + \"\\nAI: \" + $json.output : \"Human: \" + ($json.mensajeEntrada || '') + \"\\nAI: \" + JSON.stringify($json.output) }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "c8bdb7fd-c89d-46be-ba18-9b6e6fa5ee2a",
+      "name": "Set - Calcular Contador e Historial",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2208,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c1a1f001-0004-4a1a-9a1a-000000000004",
+              "leftValue": "={{ $json.nuevo_contador }}",
+              "rightValue": 5,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c49c58f4-8821-4ba6-95ce-ee43f867cd63",
+      "name": "If - Supera 5 Intercambios",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2400,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        2752,
+        128
+      ],
+      "id": "e75173a1-6f83-4216-a483-391afe61bb06",
+      "name": "Groq Chat Model - Summarizer",
+      "credentials": {
+        "groqApi": {
+          "id": "FHw26wsuoAVP1GGe",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"asunto_principal\": \"Cliente con scanner que no lee codigos\",\n  \"puntos_clave\": [\"Scanner en Caja 3 - Sucursal Palermo\", \"Se asigno tecnico Maria Lopez\"],\n  \"accion_requerida\": \"Confirmar fecha de visita tecnica\"\n}",
+        "autoFix": true
+      },
+      "id": "d82f02ce-1063-42ba-9301-74bb821125a6",
+      "name": "Structured Output Parser - Summarizer",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        2832,
+        -64
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.nuevo_historial }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "Sos un asistente de resumen de conversaciones de soporte tecnico. Tu unica tarea es condensar el historial de una conversacion en un objeto JSON limpio y estructurado.\n\nReglas estrictas:\n- Respondé UNICAMENTE con el objeto JSON, sin texto adicional antes ni despues.\n- NUNCA inventes informacion que no este en el historial.\n- \"puntos_clave\" debe ser una lista de maximo 5 items, cada uno una frase corta.\n- \"accion_requerida\" debe ser una frase corta y accionable, o \"ninguna\" si no aplica.\n\nFormato de salida obligatorio:\n{\n  \"asunto_principal\": \"string\",\n  \"puntos_clave\": [\"string\", \"string\"],\n  \"accion_requerida\": \"string\"\n}"
+        }
+      },
+      "id": "36a94835-3183-4174-8aef-cab9e6f25978",
+      "name": "AI Agent - Summarization",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        2752,
+        -272
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "w1a1f001-0001-4a1a-9a1a-000000000201",
+              "name": "Session_ID",
+              "type": "string",
+              "value": "={{ $('When chat message received').item.json.sessionId }}"
+            },
+            {
+              "id": "w1a1f001-0002-4a1a-9a1a-000000000202",
+              "name": "Resumen_Consolidado",
+              "type": "string",
+              "value": "={{ JSON.stringify($json.output) }}"
+            },
+            {
+              "id": "w1a1f001-0003-4a1a-9a1a-000000000203",
+              "name": "Datos_Clave",
+              "type": "string",
+              "value": "={{ $json.output.accion_requerida }}"
+            },
+            {
+              "id": "w1a1f001-0004-4a1a-9a1a-000000000204",
+              "name": "Contador_Interacciones",
+              "type": "number",
+              "value": 0
+            },
+            {
+              "id": "w1a1f001-0005-4a1a-9a1a-000000000205",
+              "name": "Historial_Temporal",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "w1a1f001-0006-4a1a-9a1a-000000000206",
+              "name": "Fecha_Actualizacion",
+              "type": "string",
+              "value": "={{ $now.toISO() }}"
+            },
+            {
+              "id": "40f7a1c0-1ff7-4862-8916-a5e513d19b5e",
+              "name": "Estado_Caso",
+              "value": "en_seguimiento",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8091b699-acdd-4baa-bbaf-29eaa084047c",
+      "name": "Set - Preparar Escritura (Con Resumen)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3216,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "w1a1f001-0008-4a1a-9a1a-000000000208",
+              "name": "Session_ID",
+              "type": "string",
+              "value": "={{ $('When chat message received').isExecuted ? $('When chat message received').item.json.sessionId : $('Gmail Trigger').item.json.id }}"
+            },
+            {
+              "id": "w1a1f001-0009-4a1a-9a1a-000000000209",
+              "name": "Resumen_Consolidado",
+              "type": "string",
+              "value": "={{ $('Search records').isExecuted ? ($('Search records').item.json.Resumen_Consolidado || '') : '' }}"
+            },
+            {
+              "id": "w1a1f001-0010-4a1a-9a1a-000000000210",
+              "name": "Datos_Clave",
+              "type": "string",
+              "value": "={{ $('Search records').isExecuted ? ($('Search records').item.json.Datos_Clave || '') : '' }}"
+            },
+            {
+              "id": "w1a1f001-0011-4a1a-9a1a-000000000211",
+              "name": "Contador_Interacciones",
+              "type": "number",
+              "value": "={{ $json.nuevo_contador }}"
+            },
+            {
+              "id": "w1a1f001-0012-4a1a-9a1a-000000000212",
+              "name": "Historial_Temporal",
+              "type": "string",
+              "value": "={{ $json.nuevo_historial }}"
+            },
+            {
+              "id": "w1a1f001-0013-4a1a-9a1a-000000000213",
+              "name": "Fecha_Actualizacion",
+              "type": "string",
+              "value": "={{ $now.toISO() }}"
+            },
+            {
+              "id": "870d6a01-dea5-4668-b345-4b4f4f995eff",
+              "name": "Estado_Caso",
+              "value": "={{ $('Search records').isExecuted ? ($('Search records').item.json.Estado_Caso || 'abierto') : 'abierto' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "104c9b90-9758-4441-ac83-973a79a0ec17",
+      "name": "Set - Preparar Escritura (Sin Resumen)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2736,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "base": {
+          "__rl": true,
+          "value": "app0JHj2gYu3d5Zfv",
+          "mode": "list",
+          "cachedResultName": "Coder_Base_Gestion_Incidentes"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblaHaKR1w9CanlK2",
+          "mode": "list",
+          "cachedResultName": "Sesiones"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Session_ID": "={{ $json.Session_ID }}",
+            "Resumen_Consolidado": "={{ $json.Resumen_Consolidado }}",
+            "Datos_Clave": "={{ $json.Datos_Clave }}",
+            "Contador_Interacciones": "={{ $json.Contador_Interacciones }}",
+            "Historial_Temporal": "={{ $json.Historial_Temporal }}",
+            "Fecha_Actualizacion": "={{ $json.Fecha_Actualizacion }}"
+          },
+          "matchingColumns": [
+            "Session_ID"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Session_ID",
+              "displayName": "Session_ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha_Actualizacion",
+              "displayName": "Fecha_Actualizacion",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Resumen_Consolidado",
+              "displayName": "Resumen_Consolidado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Estado_Caso",
+              "displayName": "Estado_Caso",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "abierto",
+                  "value": "abierto"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Datos_Clave",
+              "displayName": "Datos_Clave",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Contador_Interacciones",
+              "displayName": "Contador_Interacciones",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Historial_Temporal",
+              "displayName": "Historial_Temporal",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "c8353de2-cb15-4d8e-8910-b37201c26c02",
+      "name": "Airtable - Escritura Memoria (Upsert)",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        3472,
+        32
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "2vw4gCFQEL5fjLTT",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "dcb66e80-8655-4883-a995-3017f3cae25c",
+              "leftValue": "={{ $json.length > 0 }}",
+              "rightValue": "={{ $json.length > 0 }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -432,
+        240
+      ],
+      "id": "92ce9f87-4c33-4b2a-9379-30b988f76279",
+      "name": "hay Session_ID"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "id": "845b7aa6-8446-4cc2-b83d-efb7760bc02b",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1616,
+        560
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ievEm6Meii0LBsFt",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.Subject }}",
+              "rightValue": "Auto-reply|Out of office|Undeliverable",
+              "operator": {
+                "type": "string",
+                "operation": "notRegex"
+              },
+              "id": "3c124d07-c811-44c0-a769-b657b4e22e70"
+            },
+            {
+              "leftValue": "={{ $json.From }}",
+              "rightValue": "no-reply@",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              },
+              "id": "437d2e97-fb4e-45cc-b929-e46503ef0211"
+            },
+            {
+              "id": "4dc2e5ab-36ad-4306-a106-7f5fe36bdf8d",
+              "leftValue": "={{ $json.From }}",
+              "rightValue": "mailer-daemon",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "id": "f13396bb-f6f0-4c39-b208-92dc23cf5819",
+      "name": "IF - Filtro Auto-Reply",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -1392,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "operation": "search",
+        "filterGroupsUi": {
+          "filterGroupsValues": [
+            {
+              "filtersUi": {
+                "filterValues": [
+                  {
+                    "propertyName": "email|string",
+                    "value": "={{ $json.From.match(/<(.+)>/) ? $json.From.match(/<(.+)>/)[1] : $json.From }}"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "id": "bd11bd42-b4f4-4d9e-921b-db3445731e07",
+      "name": "HubSpot - Buscar Contacto",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2,
+      "position": [
+        -1136,
+        544
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "C6lDEJKEnmqMQDhP",
+          "name": "HubSpot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.id }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "id": "ed9bd7de-8f6d-4868-a02b-12259fae9870"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a55999d3-f012-4f2d-98f6-63caa98a6005",
+      "name": "IF - Contacto Existe",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -912,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "email": "={{ $('Gmail Trigger').item.json.From.match(/<(.+)>/) ? $('Gmail Trigger').item.json.From.match(/<(.+)>/)[1] : $('Gmail Trigger').item.json.From }}",
+        "additionalFields": {
+          "firstName": "={{ $('Gmail Trigger').item.json.From.split('<')[0].trim() }}"
+        },
+        "options": {}
+      },
+      "id": "b4abaa99-c26e-4a30-9cc8-86846079c5df",
+      "name": "HubSpot - Crear Contacto",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2,
+      "position": [
+        -656,
+        448
+      ],
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "C6lDEJKEnmqMQDhP",
+          "name": "HubSpot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "email": "={{ $('Gmail Trigger').item.json.From.match(/<(.+)>/) ? $('Gmail Trigger').item.json.From.match(/<(.+)>/)[1] : $('Gmail Trigger').item.json.From }}",
+        "additionalFields": {
+          "firstName": "={{ $('Gmail Trigger').item.json.From.split('<')[0].trim() }}",
+          "lifeCycleStage": "customer"
+        },
+        "options": {
+          "resolveData": false
+        }
+      },
+      "id": "71660b82-9865-43f5-97ca-dd400d011257",
+      "name": "HubSpot - Actualizar Contacto",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2,
+      "position": [
+        -656,
+        640
+      ],
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "C6lDEJKEnmqMQDhP",
+          "name": "HubSpot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ 'Re: ' + $('Gmail Trigger').item.json.Subject }}",
+        "message": "={{ $json.output.respuestaEmail }}",
+        "options": {}
+      },
+      "id": "0f999cb1-55f7-4c20-829a-58e2261ed221",
+      "name": "Gmail - Crear Borrador",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        448,
+        544
+      ],
+      "webhookId": "1ca6b508-1a3c-4ac0-8478-b3032aa33cc1",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ievEm6Meii0LBsFt",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "name": "cliente",
+              "type": "string",
+              "value": "={{ $('Gmail Trigger').item.json.From }}",
+              "id": "1c5cef85-e315-4c65-9539-8e8b85b8438c"
+            },
+            {
+              "name": "resumen",
+              "type": "string",
+              "value": "={{ $json.output.resumenSlack }}",
+              "id": "e6ded977-a332-4fb1-803b-f75159d5c0ff"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "acd0e6d4-cb7e-4c4a-abfd-b085c611a9ee",
+      "name": "Set - Limpiar Payload Slack",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        752
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "=C0BPT7LCXMW",
+          "mode": "id"
+        },
+        "text": "={{ $json.cliente }} - {{ $json.resumen }}",
+        "otherOptions": {}
+      },
+      "id": "f1a0c1b0-f5c8-414c-abd1-a0bbe7a29b8a",
+      "name": "Slack - Enviar Mensaje",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        656,
+        752
+      ],
+      "webhookId": "9fa463a1-2d23-4b7f-827f-4f466e2931ac",
+      "credentials": {
+        "slackApi": {
+          "id": "4VvSd6OrIfPZQCJ4",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "name": "mensajeEntrada",
+              "type": "string",
+              "value": "={{ 'Asunto: ' + $('Gmail Trigger').item.json.Subject + ' - Mensaje: ' + $('Gmail Trigger').item.json.snippet }}",
+              "id": "dee4979c-fe97-4a86-8596-cf9e43bc15eb"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6db44e8e-cc2f-452d-9b1e-0ae2e4a0284c",
+      "name": "Set - Mensaje Entrada Email",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -432,
+        544
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent - Extraccion y Clasificacion",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consulta Abono - Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Set - Contrato de Datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch - Routing": {
+      "main": [
+        [
+          {
+            "node": "Execute Workflow - Worker1 Asignacion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Execute Workflow - Worker2 Cotizacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Workflow - Worker1 Asignacion": {
+      "main": [
+        [
+          {
+            "node": "Set - Respuesta Final",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fallback - Worker1 No Disponible",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Workflow - Worker2 Cotizacion": {
+      "main": [
+        [
+          {
+            "node": "Set - Respuesta Final",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fallback - Worker2 No Disponible",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fallback - Worker1 No Disponible": {
+      "main": [
+        [
+          {
+            "node": "Set - Respuesta Final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fallback - Worker2 No Disponible": {
+      "main": [
+        [
+          {
+            "node": "Set - Respuesta Final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set - Respuesta Final": {
+      "main": [
+        [
+          {
+            "node": "Log - Google Sheets Trazabilidad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Search records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent - Extraccion y Clasificacion": {
+      "main": [
+        [
+          {
+            "node": "Consulta Abono - Google Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Gmail - Crear Borrador",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Set - Limpiar Payload Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set - Contrato de Datos": {
+      "main": [
+        [
+          {
+            "node": "Switch - Routing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent - Extraccion y Clasificacion",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log - Google Sheets Trazabilidad": {
+      "main": [
+        [
+          {
+            "node": "Set - Mensaje al Cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search records": {
+      "main": [
+        [
+          {
+            "node": "hay Session_ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set - Mensaje al Cliente": {
+      "main": [
+        [
+          {
+            "node": "Set - Calcular Contador e Historial",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set - Calcular Contador e Historial": {
+      "main": [
+        [
+          {
+            "node": "If - Supera 5 Intercambios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If - Supera 5 Intercambios": {
+      "main": [
+        [
+          {
+            "node": "AI Agent - Summarization",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set - Preparar Escritura (Sin Resumen)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model - Summarizer": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent - Summarization",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser - Summarizer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser - Summarizer": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent - Summarization",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set - Preparar Escritura (Con Resumen)": {
+      "main": [
+        [
+          {
+            "node": "Airtable - Escritura Memoria (Upsert)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set - Preparar Escritura (Sin Resumen)": {
+      "main": [
+        [
+          {
+            "node": "Airtable - Escritura Memoria (Upsert)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent - Summarization": {
+      "main": [
+        [
+          {
+            "node": "Set - Preparar Escritura (Con Resumen)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "hay Session_ID": {
+      "main": [
+        [
+          {
+            "node": "AI Agent - Extraccion y Clasificacion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent - Extraccion y Clasificacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "IF - Filtro Auto-Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - Filtro Auto-Reply": {
+      "main": [
+        [
+          {
+            "node": "HubSpot - Buscar Contacto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HubSpot - Buscar Contacto": {
+      "main": [
+        [
+          {
+            "node": "IF - Contacto Existe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - Contacto Existe": {
+      "main": [
+        [
+          {
+            "node": "HubSpot - Actualizar Contacto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HubSpot - Crear Contacto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HubSpot - Crear Contacto": {
+      "main": [
+        [
+          {
+            "node": "Set - Mensaje Entrada Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HubSpot - Actualizar Contacto": {
+      "main": [
+        [
+          {
+            "node": "Set - Mensaje Entrada Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set - Mensaje Entrada Email": {
+      "main": [
+        [
+          {
+            "node": "AI Agent - Extraccion y Clasificacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set - Limpiar Payload Slack": {
+      "main": [
+        [
+          {
+            "node": "Slack - Enviar Mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "496df3da-90b7-4efe-8038-9890e5b3fcb2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "93c92f00ccde3dd0a7814193fd969d733b3fffca879e5c29b5a5ffa370c80912"
+  },
+  "id": "m6AwF5tRwbQzi2s0",
+  "tags": []
+}
